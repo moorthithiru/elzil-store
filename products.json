@@ -1,0 +1,10 @@
+{"products":[
+{"id":1,"cat":"Dhoti","name":"Cotton Dhoti with Border","price":399,"mrp":499,"image":""},
+{"id":2,"cat":"Dhoti","name":"Plain White Cotton Dhoti","price":329,"mrp":429,"image":""},
+{"id":3,"cat":"Leggings","name":"Ankle Length Leggings","price":249,"mrp":349,"image":""},
+{"id":4,"cat":"Leggings","name":"Churidar Leggings","price":279,"mrp":379,"image":""},
+{"id":5,"cat":"Kitchen","name":"Steel Water Bottle 1 Litre","price":299,"mrp":399,"image":""},
+{"id":6,"cat":"Kitchen","name":"Lunch Box Set","price":349,"mrp":449,"image":""},
+{"id":7,"cat":"Cleaning","name":"Floor Mop with Bucket","price":699,"mrp":899,"image":""},
+{"id":8,"cat":"Cleaning","name":"Scrub Brush Pack of 3","price":149,"mrp":199,"image":""}
+]}
