@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elzil - Online Store</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+body{background:#f5f5f5;color:#222}
+header{background:#0b5ed7;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+header h1{font-size:22px;letter-spacing:1px}
+#cartBtn{background:#ffc107;color:#000;border:none;padding:8px 14px;border-radius:6px;font-weight:bold;cursor:pointer}
+nav{background:#fff;padding:10px;display:flex;gap:8px;overflow-x:auto;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+nav button{white-space:nowrap;border:1px solid #0b5ed7;background:#fff;color:#0b5ed7;padding:7px 14px;border-radius:20px;cursor:pointer}
+nav button.active{background:#0b5ed7;color:#fff}
+.search{padding:10px}
+.search input{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:10px}
+.card{background:#fff;border-radius:8px;padding:10px;box-shadow:0 1px 4px rgba(0,0,0,.15);display:flex;flex-direction:column}
+.img{height:130px;border-radius:6px;background:#e9eef7;display:flex;align-items:center;justify-content:center;font-size:12px;color:#777;overflow:hidden}
+.img img{width:100%;height:100%;object-fit:cover}
+.card h3{font-size:14px;margin:8px 0 4px}
+.price{font-weight:bold;color:#0b5ed7}
+.mrp{text-decoration:line-through;color:#888;font-size:12px;margin-left:6px}
+.addBtn{margin-top:8px;background:#198754;color:#fff;border:none;padding:8px;border-radius:6px;cursor:pointer}
+#cartPanel{position:fixed;top:0;right:-100%;width:380px;max-width:100%;height:100%;background:#fff;box-shadow:-2px 0 8px rgba(0,0,0,.3);transition:right .3s;z-index:20;padding:16px;overflow-y:auto}
+#cartPanel.open{right:0}
+.item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+.qty button{width:28px;height:28px;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer}
+.total{font-weight:bold;font-size:18px;margin:14px 0}
+.btn{display:block;width:100%;padding:12px;border:none;border-radius:6px;font-size:16px;cursor:pointer;margin-top:8px}
+.pay{background:#25d366;color:#fff}
+.close{background:#ddd}
+footer{text-align:center;padding:20px;font-size:13px;color:#666}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ELZIL</h1>
+  <button id="cartBtn" type="button">Cart (<span id="count">0</span>)</button>
+</header>
+
+<nav id="nav"></nav>
+
+<div class="search">
+  <input id="q" type="text" placeholder="Search products...">
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div id="cartPanel">
+  <h2>Your Cart</h2>
+  <div id="cartItems"></div>
+  <div class="total">Total: Rs. <span id="total">0</span></div>
+  <button class="btn pay" id="orderBtn" type="button">Order on WhatsApp</button>
+  <button class="btn close" id="closeBtn" type="button">Close</button>
+</div>
+
+<footer>&copy; Elzil - elzil.com</footer>
+
+<script>
+/* ===== EDIT THIS PART ===== */
+var WHATSAPP = "919999999999"; /* your number: 91 + 10 digits, no plus sign */
+var categories = ["All","Dhoti","Leggings","Kitchen","Cleaning"];
+var products = [
+  {id:1,cat:"Dhoti",name:"Cotton Dhoti with Border",price:399,mrp:499,image:""},
+  {id:2,cat:"Dhoti",name:"Plain White Cotton Dhoti",price:329,mrp:429,image:""},
+  {id:3,cat:"Leggings",name:"Ankle Length Leggings",price:249,mrp:349,image:""},
+  {id:4,cat:"Leggings",name:"Churidar Leggings",price:279,mrp:379,image:""},
+  {id:5,cat:"Kitchen",name:"Steel Water Bottle 1 Litre",price:299,mrp:399,image:""},
+  {id:6,cat:"Kitchen",name:"Lunch Box Set",price:349,mrp:449,image:""},
+  {id:7,cat:"Cleaning",name:"Floor Mop with Bucket",price:699,mrp:899,image:""},
+  {id:8,cat:"Cleaning",name:"Scrub Brush Pack of 3",price:149,mrp:199,image:""}
+];
+/* ========================== */
+
+var current = "All";
+var cart = {};
+
+function byId(id){ return document.getElementById(id); }
+function findProduct(id){
+  for (var i = 0; i < products.length; i++) {
+    if (products[i].id === id) return products[i];
+  }
+  return null;
+}
+
+function drawNav(){
+  var html = "";
+  for (var i = 0; i < categories.length; i++) {
+    var c = categories[i];
+    html += '<button type="button" data-cat="' + c + '" class="' + (c === current ? "active" : "") + '">' + c + '</button>';
+  }
+  byId("nav").innerHTML = html;
+}
+
+function render(){
+  var q = byId("q").value.toLowerCase();
+  var html = "";
+  for (var i = 0; i < products.length; i++) {
+    var p = products[i];
+    if (current !== "All" && p.cat !== current) continue;
+    if (p.name.toLowerCase().indexOf(q) === -1) continue;
+    var img = p.image ? '<img src="' + p.image + '" alt="">' : "Photo";
+    html += '<div class="card">' +
+      '<div class="img">' + img + '</div>' +
+      '<h3>' + p.name + '</h3>' +
+      '<div><span class="price">Rs. ' + p.price + '</span><span class="mrp">Rs. ' + p.mrp + '</span></div>' +
+      '<button type="button" class="addBtn" data-add="' + p.id + '">Add to Cart</button>' +
+      '</div>';
+  }
+  byId("grid").innerHTML = html || "<p style='padding:20px'>No products found.</p>";
+}
+
+function drawCart(){
+  var total = 0, n = 0, html = "";
+  for (var id in cart) {
+    var p = findProduct(Number(id));
+    var qty = cart[id];
+    total += p.price * qty;
+    n += qty;
+    html += '<div class="item"><span>' + p.name + '<br>Rs. ' + p.price + '</span>' +
+      '<span class="qty">' +
+      '<button type="button" data-minus="' + id + '">-</button> ' + qty +
+      ' <button type="button" data-plus="' + id + '">+</button>' +
+      '</span></div>';
+  }
+  byId("cartItems").innerHTML = html || "<p>Cart is empty.</p>";
+  byId("total").textContent = total;
+  byId("count").textContent = n;
+}
+
+function checkout(){
+  var ids = Object.keys(cart);
+  if (ids.length === 0) { alert("Cart is empty"); return; }
+  var msg = "Hello Elzil, I want to order:\n";
+  var total = 0;
+  for (var i = 0; i < ids.length; i++) {
+    var p = findProduct(Number(ids[i]));
+    var q = cart[ids[i]];
+    total += p.price * q;
+    msg += "- " + p.name + " x " + q + " = Rs. " + (p.price * q) + "\n";
+  }
+  msg += "Total: Rs. " + total;
+  window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+/* one listener handles all clicks, so nothing breaks */
+document.addEventListener("click", function(e){
+  var t = e.target;
+  if (t.getAttribute("data-cat")) {
+    current = t.getAttribute("data-cat");
+    drawNav(); render();
+  } else if (t.getAttribute("data-add")) {
+    var id = t.getAttribute("data-add");
+    cart[id] = (cart[id] || 0) + 1;
+    drawCart();
+  } else if (t.getAttribute("data-plus")) {
+    cart[t.getAttribute("data-plus")] += 1;
+    drawCart();
+  } else if (t.getAttribute("data-minus")) {
+    var k = t.getAttribute("data-minus");
+    cart[k] -= 1;
+    if (cart[k] <= 0) delete cart[k];
+    drawCart();
+  } else if (t.id === "cartBtn") {
+    byId("cartPanel").classList.add("open");
+  } else if (t.id === "closeBtn") {
+    byId("cartPanel").classList.remove("open");
+  } else if (t.id === "orderBtn") {
+    checkout();
+  }
+});
+
+byId("q").addEventListener("input", render);
+
+drawNav();
+render();
+drawCart();
+</script>
+</body>
+</html>
